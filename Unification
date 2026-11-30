@@ -1,0 +1,82 @@
+
+def is_variable(x):
+    return isinstance(x, str) and x[0].islower() and x not in ["a", "b", "c"]
+
+
+def occurs(var, term, substitution):
+    term = substitute(term, substitution)
+
+    if var == term:
+        return True
+
+    if isinstance(term, tuple):
+        return any(occurs(var, arg, substitution) for arg in term[1])
+
+    return False
+
+
+def substitute(term, substitution):
+    if isinstance(term, str) and term in substitution:
+        return substitute(substitution[term], substitution)
+
+    if isinstance(term, tuple):
+        return (term[0],
+                tuple(substitute(arg, substitution)
+                      for arg in term[1]))
+
+    return term
+
+
+def unify(x, y, substitution=None):
+    if substitution is None:
+        substitution = {}
+
+    x = substitute(x, substitution)
+    y = substitute(y, substitution)
+
+    if x == y:
+        return substitution
+
+    if is_variable(x):
+        if occurs(x, y, substitution):
+            return None
+        substitution[x] = y
+        return substitution
+
+    if is_variable(y):
+        if occurs(y, x, substitution):
+            return None
+        substitution[y] = x
+        return substitution
+
+    if isinstance(x, tuple) and isinstance(y, tuple):
+        if x[0] != y[0] or len(x[1]) != len(y[1]):
+            return None
+
+        for a, b in zip(x[1], y[1]):
+            substitution = unify(a, b, substitution)
+
+            if substitution is None:
+                return None
+
+        return substitution
+
+    return None
+
+
+# Example:
+# P(b, X, f(g(z))) and P(Z, f(y), f(y))
+
+term1 = ("P", ("b", "X", ("f", (("g", ("z",)),))))
+term2 = ("P", ("Z", ("f", ("y",)), ("f", ("y",))))
+
+result = unify(term1, term2)
+
+if result is not None:
+    print("Unification Successful!")
+    print("Most General Unifier (MGU):")
+
+    for key, value in result.items():
+        print(key, "=", value)
+else:
+    print("Unification Failed!")
