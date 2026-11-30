@@ -1,0 +1,48 @@
+
+from itertools import product
+
+# Propositional symbols
+# P = It is raining
+# Q = Ground is wet
+# R = Roads are slippery
+
+# Knowledge Base:
+# P -> Q
+# Q -> R
+# P
+
+def knowledge_base(P, Q, R):
+    return ((not P or Q) and
+            (not Q or R) and
+            P)
+
+# Query: R (Roads are slippery)
+def query(P, Q, R):
+    return R
+
+symbols = ['P', 'Q', 'R']
+
+entailed = True
+found_model = False
+
+print("P Q R | KB | Query")
+
+for values in product([False, True], repeat=3):
+    P, Q, R = values
+
+    kb = knowledge_base(P, Q, R)
+    q = query(P, Q, R)
+
+    print(P, Q, R, "|", kb, "|", q)
+
+    if kb:
+        found_model = True
+        if not q:
+            entailed = False
+
+if found_model and entailed:
+    print("\nKB entails the Query.")
+elif not found_model:
+    print("\nKB is inconsistent.")
+else:
+    print("\nKB does not entail the Query.")
